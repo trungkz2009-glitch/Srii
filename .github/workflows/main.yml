@@ -1,0 +1,28 @@
+
+name: Python Web Monitor
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check syntax
+        run: python -m py_compile app.py
+
+      - name: Install dependencies
+        run: pip install flask
+
+      - name: Done
+        run: echo "Web monitor ready"
