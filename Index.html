@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Request Monitor</title>
+<style>
+body {
+  background:#101522;
+  color:white;
+  font-family:Arial;
+  padding:15px;
+}
+h2 {color:#55c8ff}
+.grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.card {
+  background:#1d293b;
+  padding:20px;
+  border-radius:14px;
+}
+.label {color:#aab8cc;font-size:13px}
+.value {
+  font-size:27px;
+  color:#55d6a2;
+  margin-top:12px;
+  font-weight:bold;
+}
+canvas {
+  width:100%;
+  background:#1d293b;
+  border-radius:12px;
+  margin-top:15px;
+}
+</style>
+</head>
+<body>
+<h2>SERVER MONITOR</h2>
+<p>● LOCAL SERVER ONLINE</p>
+
+<div class="grid">
+  <div class="card">
+    <div class="label">TOTAL REQUEST</div>
+    <div class="value" id="total">0</div>
+  </div>
+  <div class="card">
+    <div class="label">REQUEST / SECOND</div>
+    <div class="value" id="rps">0</div>
+  </div>
+  <div class="card">
+    <div class="label">SUCCESS</div>
+    <div class="value" id="success">0</div>
+  </div>
+  <div class="card">
+    <div class="label">ERRORS</div>
+    <div class="value" id="errors">0</div>
+  </div>
+</div>
+
+<h3>RPS HISTORY</h3>
+<canvas id="chart" height="180"></canvas>
+
+<script>
+async function update() {
+  try {
+    const res = await fetch('/api/stats');
+    const d = await res.json();
+
+    ['total','rps','success','errors'].forEach(k => {
+      document.getElementById(k).textContent =
+        d[k].toLocaleString();
+    });
+
+    draw(d.history);
+  } catch(e) {
+    console.log(e);
+  }
+}
+
+function draw(data) {
+  const c = document.getElementById('chart');
+  const ctx = c.getContext('2d');
+  const w = c.width = c.clientWidth * devicePixelRatio;
+  const h = c.height = 180 * devicePixelRatio;
+
+  ctx.clearRect(0,0,w,h);
+  const max = Math.max(1,...data);
+
+  ctx.beginPath();
+  ctx.strokeStyle = '#55d6a2';
+  ctx.lineWidth = 3;
+
+  data.forEach((v,i) => {
+    const x = i * w / Math.max(1,data.length-1);
+    const y = h - v/max*(h-15);
+    if(i===0) ctx.moveTo(x,y);
+    else ctx.lineTo(x,y);
+  });
+
+  ctx.stroke();
+}
+
+setInterval(update,1000);
+update();
+</script>
+</body>
+</html>
